@@ -26,8 +26,7 @@ export const DIRS = [
 ] as const;
 
 export const RCTS = [
-  "blink", "heart", "sparkle", "surprised", "wink",
-  "bashful", "sleepy", "dizzy", "delighted",
+  "blink",
 ] as const;
 
 // Clockwise from the right — atan2 with y pointing down.
@@ -36,7 +35,8 @@ const SECTOR = (Math.PI * 2) / CLOCKWISE.length;
 const HYSTERESIS = 0.12;
 const DEAD_ZONE = 70;
 
-const PAYOFFS = ["heart", "sparkle", "delighted"] as const;
+const PAYOFFS: (typeof RCTS)[number][] = [];
+
 const BOOP_PAYOFF = 120;
 const BOOP_END = 560;
 const SQUASH_MS = 420;
@@ -46,9 +46,6 @@ const DIZZY_END = 1100;
 
 const SQUASH: Keyframe[] = [
   { transform: "scale(1, 1)", easing: "ease-in" },
-  { transform: "scale(1.10, 0.86)", offset: 0.18, easing: "ease-out" },
-  { transform: "scale(0.95, 1.08)", offset: 0.45, easing: "ease-in-out" },
-  { transform: "scale(1.03, 0.97)", offset: 0.72, easing: "ease-in-out" },
   { transform: "scale(1, 1)" },
 ];
 
@@ -172,15 +169,9 @@ export default function SpriteMascot({
 
     onBoopRef.current?.();
 
-    if (b.count >= DIZZY_AFTER) {
-      b.count = 0;
-      setReaction("dizzy");
-      later(DIZZY_END, null);
-    } else {
-      setReaction("blink");
-      later(BOOP_PAYOFF, PAYOFFS[(b.count - 1) % PAYOFFS.length]);
-      later(BOOP_END, null);
-    }
+    setReaction("blink");
+    later(BOOP_PAYOFF, "blink");
+    later(BOOP_END, null);
 
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       squash.current?.animate(SQUASH, { duration: SQUASH_MS, easing: "linear" });
